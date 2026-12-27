@@ -59,7 +59,7 @@ import vshavc.remaster
 
 import vshavc.vsslib.constants as constants
 
-__version__ = "5.8.7"
+__version__ = "5.8.8"
 
 import warnings
 import logging

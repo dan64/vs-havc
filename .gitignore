@@ -47,3 +47,7 @@ vshavc/colormnet/weights/*
 
 # DINOv2 source code kept out of the dev repo only (tracked in the production repo)
 vshavc/models/facebookresearch_dinov2_main/
+
+# Local project diary (never committed, not pushed to GitHub)
+AGENTS.md
+AGENTS_MEMORY.d/

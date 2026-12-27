@@ -166,6 +166,9 @@ def load_SCDetect_plugin() -> bool:
     """
     Ensures SCDetect VapourSynth plugin is loaded.
     URL: https://github.com/vapoursynth/vs-miscfilters-obsolete
+    Returns False when MiscFilters.dll is not present (e.g. on Linux): both call sites use
+    vsutil.SCDetect(), which falls back to a std.PlaneStats-based implementation, so the
+    missing plugin is handled gracefully instead of warning about the dll (issue #13).
     """
 
     plugin_path = os.path.normpath(os.path.join(MiscFilter_dir, "MiscFilters.dll"))
@@ -175,6 +178,10 @@ def load_SCDetect_plugin() -> bool:
             if DEF_DEBUG_LEVEL > DEF_LEVEL_NONE:
                 HAVC_LogMessage(MessageType.INFORMATION,"[INFO] Plugin 'SCDetect' already loaded.")
             return True
+        if not os.path.isfile(plugin_path):
+            HAVC_LogMessage(MessageType.INFORMATION,
+                            "[INFO] Plugin 'SCDetect': 'MiscFilters.dll' not found -> using built-in fallback scene detection (std.PlaneStats).")
+            return False
         else:
             vs.core.std.LoadPlugin(path=plugin_path)
             if DEF_DEBUG_LEVEL > DEF_LEVEL_NONE:

@@ -1,6 +1,6 @@
 # Hybrid Automatic Video Colorizer (aka HAVC)
 
-**Version 5.8.7**
+**Version 5.8.8**
 
 A Deep Learning based [VapourSynth](https://www.vapoursynth.com/) filter for colorizing and restoring old images and video, based on the following projects: [DeOldify](https://github.com/jantic/DeOldify)
 ,  [DDColor](https://github.com/HolyWu/vs-ddcolor), [Colorization](https://github.com/richzhang/colorization), [Deep Exemplar based Video Colorization](https://github.com/zhangmozhe/Deep-Exemplar-based-Video-Colorization), [DeepRemaster](https://github.com/satoshiiizuka/siggraphasia2019_remastering), [ColorMNet](https://github.com/yyang181/colormnet) and [CMNET2](https://github.com/dan64/cmnet2). The project  [Colorization](https://github.com/richzhang/colorization) includes 2 models: _Real-Time User-Guided Image Colorization with Learned Deep Priors_ (Zhang, 2017) and _Colorful Image Colorization_ (Zhang, 2016). These 2 models has been added as alternative models (named: _siggraph17_, _eccv16_) to DDColor.
@@ -12,6 +12,18 @@ For this filter is available a [User Guide](https://github.com/dan64/vs-havc/blo
 The filter (_HAVC_ in short) can be considered the _Swiss Army knife_ for coloring videos. It offers a wide range of options and coloring models and filters. It is able to combine the results provided by _DeOldify_ and _DDColor_ (_Colorization_), which are some of the best models available for coloring pictures, providing often a final colorized image that is better than the image obtained from the individual models. But the main strength of this filter is the addition of specialized filters to improve the quality of videos obtained by using these color models and the possibility to improve further the stability by using these models as input to [Deep Exemplar based Video Colorization](https://github.com/zhangmozhe/Deep-Exemplar-based-Video-Colorization) model (_DeepEx_ in short), [DeepRemaster](https://github.com/satoshiiizuka/siggraphasia2019_remastering), [ColorMNet](https://github.com/yyang181/colormnet) and the new **CMNET2** model.
 
 _DeepEx_, _DeepRemaster_, _ColorMNet_ and _[CMNET2](https://github.com/dan64/cmnet2)_ are exemplar-based video colorization models, which allow to colorize a movie starting from one or more external-colored reference images. They allow to colorize a Video in sequence based on the colorization history, enforcing its coherency by using a temporal consistency loss.
+
+## What's New in 5.8.8 : Linux compatibility
+
+Maintenance release with three fixes reported during the Linux porting of Hybrid's torch add-on (issue [#13](https://github.com/dan64/vs-havc/issues/13), thanks to Selur):
+
+1) `import vshavc` failed on Linux: the path to the deepex weights `vgg19_gray.pth` was built with hardcoded backslashes (`..\data\...`), which on Linux are part of the file name, so the file was never found. The path is now assembled from platform-neutral `os.path.join` components; a scan of the package found no other hardcoded backslash paths.
+
+2) CUDA was not found after import ("No CUDA GPUs are available"): the `_Device` constructor set `CUDA_VISIBLE_DEVICES=''` before torch was imported, initializing CUDA with no visible device, and the later device selection could not recover it. The constructor now only records the CPU state; the variable is written when the real device is chosen. The `PYTORCH_NVML_BASED_CUDA_CHECK=1` workaround is no longer needed.
+
+3) Scene detection without `MiscFilters.dll` (not available on Linux): the built-in fallback (`std.PlaneStats`) was already used by `vsutil.SCDetect()`, but the missing plugin produced a load-failure warning at every run; it is now logged as an informational message instead.
+
+Windows behavior, model weights and the public API are unchanged.
 
 ## What's New in 5.8.7 : CMNET2 Proximity Bias/DINOv3 backbone
 

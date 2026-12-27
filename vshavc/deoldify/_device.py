@@ -9,7 +9,13 @@ class DeviceException(Exception):
 
 class _Device:
     def __init__(self):
-        self.set(DeviceId.CPU)
+        # NOTE: record the CPU state WITHOUT touching CUDA_VISIBLE_DEVICES here (issue #13):
+        # torch may be imported right after this module, and on Linux initialising CUDA with
+        # no visible device poisons it ("No CUDA GPUs are available" even after the real
+        # device is set later). The env var is written by set() once the actual device is
+        # chosen (vshavc/__init__.py already presets CUDA_VISIBLE_DEVICES="0" before any
+        # vshavc import, so the availability check at torch-import time sees the GPU).
+        self._current_device = DeviceId.CPU
 
     def is_gpu(self):
         ''' Returns `True` if the current device is GPU, `False` otherwise. '''
