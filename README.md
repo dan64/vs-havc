@@ -1,6 +1,6 @@
 # Hybrid Automatic Video Colorizer (aka HAVC)
 
-**Version 5.8.8**
+**Version 5.8.9**
 
 A Deep Learning based [VapourSynth](https://www.vapoursynth.com/) filter for colorizing and restoring old images and video, based on the following projects: [DeOldify](https://github.com/jantic/DeOldify)
 ,  [DDColor](https://github.com/HolyWu/vs-ddcolor), [Colorization](https://github.com/richzhang/colorization), [Deep Exemplar based Video Colorization](https://github.com/zhangmozhe/Deep-Exemplar-based-Video-Colorization), [DeepRemaster](https://github.com/satoshiiizuka/siggraphasia2019_remastering), [ColorMNet](https://github.com/yyang181/colormnet) and [CMNET2](https://github.com/dan64/cmnet2). The project  [Colorization](https://github.com/richzhang/colorization) includes 2 models: _Real-Time User-Guided Image Colorization with Learned Deep Priors_ (Zhang, 2017) and _Colorful Image Colorization_ (Zhang, 2016). These 2 models has been added as alternative models (named: _siggraph17_, _eccv16_) to DDColor.
@@ -12,6 +12,15 @@ For this filter is available a [User Guide](https://github.com/dan64/vs-havc/blo
 The filter (_HAVC_ in short) can be considered the _Swiss Army knife_ for coloring videos. It offers a wide range of options and coloring models and filters. It is able to combine the results provided by _DeOldify_ and _DDColor_ (_Colorization_), which are some of the best models available for coloring pictures, providing often a final colorized image that is better than the image obtained from the individual models. But the main strength of this filter is the addition of specialized filters to improve the quality of videos obtained by using these color models and the possibility to improve further the stability by using these models as input to [Deep Exemplar based Video Colorization](https://github.com/zhangmozhe/Deep-Exemplar-based-Video-Colorization) model (_DeepEx_ in short), [DeepRemaster](https://github.com/satoshiiizuka/siggraphasia2019_remastering), [ColorMNet](https://github.com/yyang181/colormnet) and the new **CMNET2** model.
 
 _DeepEx_, _DeepRemaster_, _ColorMNet_ and _[CMNET2](https://github.com/dan64/cmnet2)_ are exemplar-based video colorization models, which allow to colorize a movie starting from one or more external-colored reference images. They allow to colorize a Video in sequence based on the colorization history, enforcing its coherency by using a temporal consistency loss.
+
+## What's New in 5.8.9 : Read-only install compatibility
+
+Maintenance release: fix for installations in folders the user cannot write to, e.g. below `C:\Program Files` (issue [#14](https://github.com/dan64/vs-havc/issues/14), thanks to Selur).
+
+`import vshavc` worked, but loading the DeOldify weights failed with `Permission denied: ...\vshavc\models\tmpXXXX`: `Learner.load()` defaults to `purge=True`, and the purge in the bundled fastai writes a temporary file inside the package folder (`vshavc/models`) to save and re-read the learner. The purge is pointless in inference, where the learner has just been constructed, so both `gen_inference_wide()` and `gen_inference_deep()` in `deoldify/generators.py`
+now call `learn.load(weights_name, purge=False)`. With this fix nothing at runtime is written into the package folder anymore.
+
+Model weights and outputs are identical with and without the purge (verified by the reporter on ColorizeVideo/ColorizeStable/ColorizeArtistic and by a functional test here); all other model paths already used `purge=False`. Windows and Linux behavior, weights and the public API are unchanged.
 
 ## What's New in 5.8.8 : Linux compatibility
 

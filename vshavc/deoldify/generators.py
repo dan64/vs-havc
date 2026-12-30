@@ -16,7 +16,9 @@ def gen_inference_wide(
         data=data, gen_loss=F.l1_loss, nf_factor=nf_factor, arch=arch
     )
     learn.path = root_folder
-    learn.load(weights_name)
+    # purge=False: purge() writes a temp file under the package folder (vshavc/models),
+    # which fails when the install is not writable (e.g. C:\Program Files). See issue #14.
+    learn.load(weights_name, purge=False)
     learn.model.eval()
     return learn
 
@@ -89,7 +91,8 @@ def gen_inference_deep(
         data=data, gen_loss=F.l1_loss, arch=arch, nf_factor=nf_factor
     )
     learn.path = root_folder
-    learn.load(weights_name)
+    # purge=False: see issue #14 (read-only package folder).
+    learn.load(weights_name, purge=False)
     learn.model.eval()
     return learn
 
